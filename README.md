@@ -48,7 +48,9 @@ code/
 ```
 
 ## 2. Report and Submission Artifacts
-- `report/` contains the final PDF, Overleaf packages and source, report build files, and visual QA assets.
+- `report/Project-Report.pdf` is the latest seven-page project report.
+- `report/Evaluation-Report.pdf` is the latest six-page experimental evaluation report.
+- `report/*-Overleaf.zip` contains the editable source for the corresponding final report.
 - `artifacts/test_prediction.jsonl` contains the generated submission output for reproducibility.
 - Large retrieval indexes, datasets, virtual environments, and credentials are intentionally excluded.
 
