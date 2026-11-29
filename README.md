@@ -68,7 +68,9 @@ code/
   ```powershell
   python retrieval/build_indexes.py --step all
   ```
-  (Alternatively, download pre-built `index_files/` from our public read-only cloud link: `<ADD_PUBLIC_READONLY_CLOUD_LINK>`.)
+  Alternatively, download pre-built `index_files/` from the
+  [Hugging Face dataset](https://huggingface.co/datasets/Cielo-asanoyuu/browsecomp-plus-search-artifacts/tree/main/group-14/indexes)
+  and verify them against `group-14/indexes/SHA256SUMS`.
 
 ## 4. Supplying the LLM API Key
 Never commit or submit credentials. Provide your API key via environment variables (or copy `.env.example` to `../.env` locally):
