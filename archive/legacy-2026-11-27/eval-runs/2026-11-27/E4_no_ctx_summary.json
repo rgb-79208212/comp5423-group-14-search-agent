@@ -1,0 +1,20 @@
+{
+  "tag": "E4_no_ctx",
+  "config": {
+    "retriever": "fusion",
+    "use_skills": true,
+    "force_skill": null,
+    "use_context_manager": false,
+    "enable_llm_summary": false,
+    "max_steps": 12
+  },
+  "metrics": {
+    "num_questions": 100,
+    "em": 0.57,
+    "em_percent": 57.0,
+    "total_tool_calls": 1264,
+    "avg_tool_calls": 12.64,
+    "total_tokens": 9974975,
+    "avg_tokens": 99749.8
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "E6_force_skill",
+  "config": {
+    "retriever": "fusion",
+    "use_skills": true,
+    "force_skill": "multi-clue-decomposition",
+    "use_context_manager": true,
+    "enable_llm_summary": false,
+    "max_steps": 12
+  },
+  "metrics": {
+    "num_questions": 100,
+    "em": 0.51,
+    "em_percent": 51.0,
+    "total_tool_calls": 1361,
+    "avg_tool_calls": 13.61,
+    "total_tokens": 7430739,
+    "avg_tokens": 74307.4
+  }
+}

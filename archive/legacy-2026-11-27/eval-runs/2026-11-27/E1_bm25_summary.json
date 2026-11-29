@@ -1,0 +1,20 @@
+{
+  "tag": "E1_bm25",
+  "config": {
+    "retriever": "bm25",
+    "use_skills": true,
+    "force_skill": null,
+    "use_context_manager": true,
+    "enable_llm_summary": false,
+    "max_steps": 12
+  },
+  "metrics": {
+    "num_questions": 100,
+    "em": 0.55,
+    "em_percent": 55.0,
+    "total_tool_calls": 1190,
+    "avg_tool_calls": 11.9,
+    "total_tokens": 5009199,
+    "avg_tokens": 50092.0
+  }
+}

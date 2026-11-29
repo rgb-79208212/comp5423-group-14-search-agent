@@ -1,0 +1,312 @@
+    Experimental Evaluation and Reporting for a Skill-Augmented
+                           Search Agent
+                                                               Mao Hanlu
+                                         COMP5423 Natural Language Processing, Group 14
+                                                      Hong Kong, China
+
+Abstract                                                                                 Table 1: Brief system context.
+This report documents the experimental, analytical, and reporting
+work completed for Group 14’s multi-step search agent. Seven val-      Layer      Role in this evaluation
+idation configurations were evaluated over 100 labelled questions,     Retrieval BM25S, BGE, and Qwen3-Embedding rankings are exposed
+and a 100-record prediction file was checked for the unlabelled test             through one search tool.
+set. The complete configuration reached 55.0% normalized exact         Tools     open_doc, find_in_doc, and load_skill support inspection
+match with 12.39 tool calls and 57,170.9 tokens per question. Con-               and procedure loading.
+text management reduced validation token use by 42.69% relative        Agent     DeepSeek-V4-Flash chooses actions based on prior tool obser-
+to the no-context baseline, while exact match changed from 57.0%                 vations.
+to 55.0%. Automatic skill selection reached two percentage points      State     Structured state records evidence, visited documents, sub-
+                                                                                 queries, candidate answers, and context statistics.
+above the no-skill configuration but used more calls and tokens.
+                                                                       Skills    Multi-clue decomposition, entity disambiguation, and search re-
+The test file passed schema validation, with nine empty answers                  covery are loaded at runtime.
+retained as an explicit risk. The work produced an auditable chain
+from raw trajectories and summary files to reported tables, figures,
+interpretation, and handover checks.                                                    Table 2: Work areas and outputs.
+
+Keywords                                                               Area              Output
+evaluation, search agent, experiment reporting, context manage-        Experiment op- Formal test task, seven validation configurations, and tar-
+ment, reusable skills                                                  eration        geted skill checks.
+                                                                       Evidence con-  Record counts, identifiers, call totals, token totals, empty
+1    Project Context                                                   trol           answers, and configuration labels checked before analy-
+BrowseComp-Plus evaluates deep search over a fixed collection of                      sis.
+                                                                       Analysis and Comparison tables, measured differences, bounded
+100,195 web documents [1]. Live web access is unavailable, so an
+                                                                       writing        claims, discussion, and conclusion.
+answer depends on locating evidence in the supplied corpus and
+                                                                       Report produc- Report structure, evaluation figures, numerical reconcil-
+connecting it across multiple steps. Questions can contain indirect    tion           iation, and translation.
+clues, ambiguous entities, or wording that differs from the source
+documents. These conditions motivate an agent that searches re-
+peatedly, inspects documents, reformulates queries, and verifies       report. The implementation is treated as the object of evaluation;
+evidence before answering.                                             code ownership is not claimed.
+   The project implementation combines sparse retrieval, encoder-         The work recorded here consists of experiment operation, re-
+based dense retrieval, and instruction-aware dense retrieval be-       sult integrity, analysis, report composition, figure preparation, and
+hind one search tool. Retrieved lists are merged with weighted re-     submission checks. It does not include design or implementation of
+ciprocal rank fusion. Document opening and in-document search          the retrieval, tool, context-management, skill, or interface modules.
+support evidence inspection, while runtime skill loading supplies      This boundary keeps the report focused on the evidence produced
+reusable search procedures. DeepSeek-V4-Flash selects actions in       and interpreted in the evaluation stage.
+a function-calling loop, and structured state controls evidence, re-      All reported figures trace to the validation summaries, E7 tra-
+cent turns, and prompt size. Three skills address multi-clue decom-    jectories, the formal prediction file, or local validation scripts. No
+position, entity disambiguation, and search recovery.                  result was introduced after the reported analysis or inferred from
+   Table 1 provides the context needed to read the evaluation.         an unreported run.
+Implementation-oriented sections can be expanded from the
+project source and team handover materials without changing the        3 Experimental Execution and Evidence
+experimental results reported here.
+                                                                          Control
+2    Work Scope                                                        3.1 Evaluation Design
+This document covers the experimental and reporting stages of the      The validation set contained 100 labelled questions. The formal
+Group 14 project. It begins after the search-agent implementation      test set contained 100 questions without public reference answers.
+was made available and ends with prediction-file verification, in-     Both sets used the same implementation and evaluation loop. The
+terpretation of validation results, and preparation of the project     model was DeepSeek-V4-Flash [2] with temperature 0.0, at most
+                                                                                                                                                             Mao Hanlu
+
+
+
+
+                                                                         Question Input
+
+
+
+                                                                         System Prompt
+                                                                 Tool specifications + skill catalog
+
+
+
+                     next turn                                         DeepSeek-V4-Flash
+                  bounded context                               reason, select one action, or answer
+
+
+
+
+                                                                              Evidence                             yes
+                                                                                                                                Concise Final Answer
+                                                                             sufficient?
+
+
+                                                                                       no tool needed
+
+
+                                                                          Tool Layer
+
+                                             search             open_doc
+                                           BM25 + BGE            read one              find_in_doc             load_skill
+                                                                                      locate a phrase       read a procedure
+                                          + Qwen + RRF           text page
+
+
+                                                                                           observation
+
+
+                                                                 Structured Context Manager
+                                                    update AgentState, deduplicate evidence, select recent turns
+
+                                                                                            compress
+
+                                                                     Turn-Atomic Pruning
+                                                            enforce the 12,000-character context budget
+
+
+
+
+Figure 1: Labelled workflow from question input to final answer. Internal retrieval fusion remains behind the single search
+action visible to the agent.
+
+              Table 3: Validation configurations.                                                3.2      Run Control and Anomalies
+                                                                                                 Each validation configuration produced a prediction file and a
+ID    Retriever            Context         Skill policy                                          summary file. Existing outputs were treated as immutable evi-
+E1    BM25S                Managed         Automatic                                             dence: checks were run against generated files, and discrepancies
+E2    BGE-base             Managed         Automatic                                             were documented rather than patched into trajectories. The formal
+E2b   Qwen3-Embedding      Managed         Automatic                                             test file was checked for exactly 100 records, unique identifiers,
+E4    RRF fusion           Full history    Automatic                                             required fields, non-empty trajectories, tool-count consistency,
+E5    RRF fusion           Managed         Disabled                                              and token-count consistency.
+E6    RRF fusion           Managed         Forced multi-clue
+E7    RRF fusion           Managed         Automatic
+
+
+
+
+                                                                                                         • The forced-skill run required an in-process compatibility
+12 model decisions, and four workers in batch runs. No training                                            adjustment for the reasoning_content field. The model,
+or fine-tuning was performed. Tool calls were counted from tra-                                            retriever, skills, and 12-step limit remained unchanged.
+jectory events, and token usage was accumulated from the API                                             • The standalone skill showcase did not trigger any skill. Its
+response for every model call.                                                                             outputs were retained as an observation and were not used
+   E4 and E7 form the main context-management comparison. E5                                               as evidence that automatic selection succeeded.
+and E7 form the main skill-policy comparison. The single-retriever                                       • The entity-disambiguation branch was checked through a
+runs retain managed context and automatic skill selection, so their                                        controlled interface case. That case was excluded from ag-
+differences from E7 cannot be attributed only to retrieval.                                                gregate validation metrics.
+Experimental Evaluation and Reporting for a Skill-Augmented Search Agent
+
+
+
+
+Figure 2: Local checks for the prediction file, offline tests, and skill specifications. The summary supports structural validation
+but does not provide hidden-test accuracy.
+
+             Table 4: Validation evidence and scope.                         percentage points higher and used 122 fewer calls. These are de-
+                                                                             scriptive comparisons on one validation split, not causal estimates
+Check                 Observed result                                        of skill value.
+Prediction            100 valid records; all structural counts consistent.
+schema                                                                       4.3    Formal Test Record
+Skill    specifica-   Three skills passed directory and metadata checks.     The formal prediction file contained 100 unique records, 1,163 tool
+tions
+                                                                             calls, and 5,217,820 tokens. Average use was 11.63 calls and 52,178.2
+Offline tests         Twelve tests passed.
+                                                                             tokens per question. Tool use consisted of 782 search calls, 188
+Hidden-set accu-      Not available from the unlabelled test file.
+racy                                                                         open_doc calls, 140 find_in_doc calls, and 53 load_skill calls.
+                                                                             Forty-eight records used no skill, while 52 loaded at least one. One
+                                                                             record used both multi-clue and recovery skills, producing 53 skill-
+                                                                             loading calls in total. Nine answers were empty strings, which re-
+3.3 Submission Checks                                                        main an unresolved risk for normalized exact match.
+4 Results and Analysis
+                                                                             5 User Interface Design
+4.1 Validation Performance
+                                                                             The web interface supports question entry and exposes the final an-
+BM25 reached 55.0% EM with 11.90 calls and 50,092.0 tokens per               swer, run statistics, selected skill, supporting evidence, structured
+question. Qwen3-Embedding reached 54.0% with 11.77 calls and                 state, and chronological tool use. This separation lets a reviewer
+53,600.5 tokens. BGE reached 46.0% and used the most calls and to-           inspect both the result and the evidence path without reading a
+kens among the single-retriever runs. The complete configuration             raw trajectory. The interface implementation remains part of the
+also reached 55.0% EM, using 12.39 calls and 57,170.9 tokens per             broader project work; the screenshot is included here as evaluation
+question.                                                                    and reporting evidence.
+   The validation result does not establish an accuracy gain from re-
+trieval fusion. BM25 matched the complete configuration and used
+fewer resources. Single-retriever runs also retain context manage-           6 Report Preparation and Quality Assurance
+ment and automatic skill selection, so a matched fusion-only ex-             The report was organized around four questions: what the sys-
+periment remains necessary.                                                  tem does, how the evaluated configuration was run, what the out-
+                                                                             puts show, and which conclusions remain outside the available ev-
+4.2     Component Comparisons                                                idence. This structure keeps implementation context concise while
+                                                                             retaining enough method information to interpret the numbers.
+Compared with E4, E7 reduced total validation token use by
+42.69% but exact match fell by 2.0 percentage points. At the final
+context-building step, E7 received 3,720,099 raw characters and              6.1    Numerical Reconciliation
+sent 1,122,149 characters, a 69.84% reduction. Question 140 illus-           Every table was rebuilt from the seven summary files rather than
+trates the intended behaviour: raw history grew to 113.0 thousand            transcribed from prose. The report distinguishes token reduction
+characters while sent context remained near the 12,000-character             from character reduction: 42.69% describes total validation tokens
+budget after pruning began.                                                  relative to E4, whereas 69.84% describes final-step characters
+   E7 reached 55.0% EM versus 53.0% for E5, a gain of 2.0 per-               within E7. It also distinguishes the formal test totals from the E7
+centage points, but used 182 more calls and 739,587 more tokens.             validation totals: 1,163 tool calls belong to the 100 test records,
+Forced loading in E6 reached 51.0%, so automatic selection was 4.0           while 1,239 calls belong to the E7 validation run.
+                                                                                                                                                                         Mao Hanlu
+
+
+                                         Table 5: Validation results over 100 questions per configuration.
+
+                               Configuration                  EM (%)        Total calls        Avg. calls             Total tokens           Avg. tokens
+                               E1: BM25S                        55.0              1,190                   11.90             5,009,199               50,092.0
+                               E2: BGE-base                     46.0              1,292                   12.92             6,198,887               61,988.9
+                               E2b: Qwen3-Embedding             54.0              1,177                   11.77             5,360,046               53,600.5
+                               E4: No context management        57.0              1,264                   12.64             9,974,975               99,749.8
+                               E5: No skill                     53.0              1,057                   10.57             4,977,508               49,775.1
+                               E6: Forced skill                 51.0              1,361                   13.61             7,430,739               74,307.4
+                               E7: Complete configuration       55.0              1,239                   12.39             5,717,095               57,170.9
+
+
+                                               Exact match                                                                    Average tokens
+
+                                                    57                                                                               99.75
+                          60      55           54        53            55                               100
+                                                               51
+                                        46                                                                                                            74.31
+
+
+
+
+                                                                                            Thousands
+                          40                                                                                          61.99
+                 EM (%)
+
+
+
+
+                                                                                                                              53.6                             57.17
+                                                                                                              50.09                           49.78
+                                                                                                        50
+                          20
+
+
+                          0                                                                              0
+                                  E1    E2   E2b    E4   E5    E6      E7                                      E1      E2     E2b       E4     E5      E6       E7
+
+
+Figure 3: Exact match and average token use across configurations. E1 = BM25S; E2 = BGE-base; E2b = Qwen3-Embedding; E4
+= no context management; E5 = no skills; E6 = forced multi-clue skill; E7 = complete configuration.
+
+
+      • Each configuration label was checked against its command                           Table 6: Evidence-bounded statements used in the report.
+        and summary file.
+      • Percentages, call totals, and token totals were reconciled                        Supported                                             Not established
+        across tables, discussion, and conclusion.
+                                                                                          E7 and BM25 reached the same ex-                      Retrieval fusion improved accuracy.
+      • One-run descriptive evidence was separated from claims                            act match on this split.
+        about general model behaviour.                                                    Context management reduced to-                        Context management improved
+      • The nine empty formal-test answers were recorded as a                             ken use and lowered EM by 2.0                         both efficiency and accuracy.
+        risk rather than omitted.                                                         points.
+                                                                                          Automatic skill selection was 2.0                     Skills made difficult questions eas-
+                                                                                          points above the no-skill configura-                  ier.
+6.2    Figure Traceability                                                                tion.
+The comparison chart shows that lower token cost did not im-                              The test file passed structural valida-               The model reached 55.0% on the hid-
+ply higher accuracy. The system flowchart preserves the evaluated                         tion.                                                 den test set.
+workflow and the relationship between retrieval, tools, state up-
+dates, and context pruning. The validation image records the com-
+pleted structural checks, while the user-interface image shows the
+information available during a run. Source values were checked                            user-interface screenshot and description are included in Section 5
+against summaries and trajectories before inclusion.                                      for template alignment.
+
+                                                                                          8 Conclusion
+6.3 Claim Calibration
+                                                                                          The completed work established a reproducible evidence path from
+7 Limitations and Handover                                                                experiment outputs to the project report. Seven validation configu-
+The validation set contains 100 questions, so a one-question change                       rations and one formal prediction task were checked, summarized,
+equals one percentage point in exact match. Each configuration                            and interpreted with explicit limits. The main empirical findings
+was run once, and all results come from one model, one prompt,                            are a 42.69% token reduction from context management with a 2.0-
+and one temperature setting. No uncertainty interval or repeated-                         point exact-match decrease, a 2.0-point difference between auto-
+run variance is available.                                                                matic and disabled skills, and parity between the complete system
+   Two project-level items remain outside the completed analyti-                          and BM25 on this validation split.
+cal and reporting work: the contribution declaration requires the                            The formal test file passed structural validation, while nine
+team-approved allocation and signatures, and the collective report                        empty answers and the absence of hidden reference answers pre-
+requires confirmation of all-member authorship information. The                           vent an accuracy claim. The reporting work therefore preserves
+Experimental Evaluation and Reporting for a Skill-Augmented Search Agent
+
+
+
+
+Figure 4: Project interface showing the final answer, selected skill, supporting evidence, structured state, and tool sequence.
+
+    Table 7: Interpretation limits and practical handover.
+
+Issue                   Consequence and action
+No matched fusion- Fusion is confounded with other components. Fix
+only run              context and skill policy, then vary only retrieval.
+Hidden test answers The file supports format checks, not accuracy esti-
+absent                mation. Keep these claims separate.
+Nine empty answers These records cannot match non-empty references
+                      under normalized EM. Trace trajectories before any
+                      auditable regeneration.
+Entity skill absent Controlled evidence does not establish trigger fre-
+from batch            quency. Report the branch test separately.
+Small single-run val- Differences may not generalize across models or
+idation               prompts. Repeat runs and report dispersion before
+                      stronger claims.
+
+
+experimental provenance, separates measured effects from plausi-
+ble explanations, and makes unresolved conditions visible enough
+for another team member to verify or extend the evaluation.
+                          Key takeaway
+    The strongest result is a quantified efficiency trade-off, not
+                  an unsupported accuracy gain.
+                                                                                                                                        Mao Hanlu
+
+
+Contribution and Declaration                                                • performing local schema, test, and skill-specification
+This document records Mao Hanlu’s contribution to the experi-                  checks.
+mental and reporting stages of the Group 14 project:                      The group-level contribution percentages and all-member sig-
+     • organizing and running the formal test and seven valida-        natures are maintained in the collective submission record. They
+       tion configurations;                                            are not inferred or reproduced here because those values require
+     • checking trajectories, summaries, record counts, call totals,   agreement from every group member.
+       token totals, and empty answers;
+     • interpreting the validation comparisons and defining            References
+                                                                       [1] Zijian Chen, Xueguang Ma, Shengyao Zhuang, et al. 2026. BrowseComp-Plus:
+       evidence-bounded conclusions;                                       A Fair and Disentangled Evaluation Benchmark for Deep Search Agents. ACL
+     • preparing the report structure, tables, figures, and trans-         (2026).
+       lated report text;                                              [2] DeepSeek-AI. 2026. DeepSeek-V4-Flash Model Card.
+

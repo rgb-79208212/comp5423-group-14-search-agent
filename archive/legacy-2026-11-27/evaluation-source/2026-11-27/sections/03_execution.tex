@@ -1,0 +1,64 @@
+\section{Experimental Execution and Evidence Control}
+
+\subsection{Evaluation Design}
+
+The validation set contained 100 labelled questions. The formal test set contained 100 questions without public reference answers. Both sets used the same implementation and evaluation loop. The model was DeepSeek-V4-Flash \cite{deepseekv4flash} with temperature 0.0, at most 12 model decisions, and four workers in batch runs. No training or fine-tuning was performed. Tool calls were counted from trajectory events, and token usage was accumulated from the API response for every model call.
+
+\begin{table}[t]
+\caption{Validation configurations.}
+\label{tab:configurations}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}l l l X@{}}
+\toprule
+\textbf{ID} & \textbf{Retriever} & \textbf{Context} & \textbf{Skill policy} \\
+\midrule
+E1 & BM25S & Managed & Automatic \\
+E2 & BGE-base & Managed & Automatic \\
+E2b & Qwen3-Embedding & Managed & Automatic \\
+E4 & RRF fusion & Full history & Automatic \\
+E5 & RRF fusion & Managed & Disabled \\
+E6 & RRF fusion & Managed & Forced multi-clue \\
+E7 & RRF fusion & Managed & Automatic \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+E4 and E7 form the main context-management comparison. E5 and E7 form the main skill-policy comparison. The single-retriever runs retain managed context and automatic skill selection, so their differences from E7 cannot be attributed only to retrieval.
+
+\subsection{Run Control and Anomalies}
+
+Each validation configuration produced a prediction file and a summary file. Existing outputs were treated as immutable evidence: checks were run against generated files, and discrepancies were documented rather than patched into trajectories. The formal test file was checked for exactly 100 records, unique identifiers, required fields, non-empty trajectories, tool-count consistency, and token-count consistency.
+
+\begin{itemize}
+  \item The forced-skill run required an in-process compatibility adjustment for the \texttt{reasoning\_content} field. The model, retriever, skills, and 12-step limit remained unchanged.
+  \item The standalone skill showcase did not trigger any skill. Its outputs were retained as an observation and were not used as evidence that automatic selection succeeded.
+  \item The entity-disambiguation branch was checked through a controlled interface case. That case was excluded from aggregate validation metrics.
+\end{itemize}
+
+\subsection{Submission Checks}
+
+\begin{table}[t]
+\caption{Validation evidence and scope.}
+\label{tab:checks}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}p{0.24\columnwidth} X@{}}
+\toprule
+\textbf{Check} & \textbf{Observed result} \\
+\midrule
+Prediction schema & 100 valid records; all structural counts consistent. \\
+Skill specifications & Three skills passed directory and metadata checks. \\
+Offline tests & Twelve tests passed. \\
+Hidden-set accuracy & Not available from the unlabelled test file. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/terminal_summary.png}
+  \Description{Terminal output showing one hundred valid prediction records, twelve passing online tests, and three passing skill specification checks.}
+  \caption{Local checks for the prediction file, offline tests, and skill specifications. The summary supports structural validation but does not provide hidden-test accuracy.}
+  \label{fig:checks}
+\end{figure*}

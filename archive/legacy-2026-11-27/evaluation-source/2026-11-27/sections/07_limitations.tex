@@ -1,0 +1,23 @@
+\section{Limitations and Handover}
+
+The validation set contains 100 questions, so a one-question change equals one percentage point in exact match. Each configuration was run once, and all results come from one model, one prompt, and one temperature setting. No uncertainty interval or repeated-run variance is available.
+
+\begin{table}[t]
+\caption{Interpretation limits and practical handover.}
+\label{tab:limitations}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}p{0.28\columnwidth} X@{}}
+\toprule
+\textbf{Issue} & \textbf{Consequence and action} \\
+\midrule
+No matched fusion-only run & Fusion is confounded with other components. Fix context and skill policy, then vary only retrieval. \\
+Hidden test answers absent & The file supports format checks, not accuracy estimation. Keep these claims separate. \\
+Nine empty answers & These records cannot match non-empty references under normalized EM. Trace trajectories before any auditable regeneration. \\
+Entity skill absent from batch & Controlled evidence does not establish trigger frequency. Report the branch test separately. \\
+Small single-run validation & Differences may not generalize across models or prompts. Repeat runs and report dispersion before stronger claims. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two project-level items remain outside the completed analytical and reporting work: the contribution declaration requires the team-approved allocation and signatures, and the collective report requires confirmation of all-member authorship information. The user-interface screenshot and description are included in Section~\ref{sec:interface-context} for template alignment.

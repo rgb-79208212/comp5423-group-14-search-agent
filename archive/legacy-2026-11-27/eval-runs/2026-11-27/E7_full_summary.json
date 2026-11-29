@@ -1,0 +1,20 @@
+{
+  "tag": "E7_full",
+  "config": {
+    "retriever": "fusion",
+    "use_skills": true,
+    "force_skill": null,
+    "use_context_manager": true,
+    "enable_llm_summary": false,
+    "max_steps": 12
+  },
+  "metrics": {
+    "num_questions": 100,
+    "em": 0.55,
+    "em_percent": 55.0,
+    "total_tool_calls": 1239,
+    "avg_tool_calls": 12.39,
+    "total_tokens": 5717095,
+    "avg_tokens": 57170.9
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "id": "entity_demo",
+  "expected_answer": "",
+  "selected_skills": [
+    "entity-disambiguation"
+  ],
+  "record": {
+    "id": "entity_demo",
+    "question": "Search results contain several people named James Cameron. I need the full name of the film director who made Titanic, not the Canadian politician or the other James Camerons. Confirm the correct person from the document collection.",
+    "answer": "James Francis Cameron",
+    "trajectory": [
+      {
+        "step": 1,
+        "type": "thought",
+        "content": "We need answer entity name full. Need use tools. User asks ambiguous James Cameron, film director Titanic. Need confirm from docs. This clearly entity disambiguation. Load skill likely applies. We can either search directly or load skill. Policy says call load_skill only when clearly applies. It does. We can load entity-disambiguation.",
+        "tokens": 1316,
+        "usage": {
+          "prompt_tokens": 1208,
+          "completion_tokens": 108,
+          "total_tokens": 1316
+        },
+        "ctx": {
+          "raw_chars": 2393,
+          "sent_chars": 2468,
+          "dropped_msgs": 0
+        }
+      },
+      {
+        "step": 1,
+        "type": "tool_call",
+        "tool": "load_skill",
+        "args": {
+          "name": "entity-disambiguation"
+        }
+      },
+      {
+        "step": 1,
+        "type": "skill",
+        "content": "entity-disambiguation",
+        "tool": "load_skill"
+      },
+      {
+        "step": 1,
+        "type": "observation",
+        "tool": "load_skill",
+        "content": "# Entity Disambiguation & Canonical Name Verification\n\nFollow this procedure when two or more candidate entities could match the question or when the exact official name/form of the answer is uncertain.\n\n## 1. Identify the Conflicting Candidates\nList the competing candidates briefly in your thought (e.g., Candidate A vs. Candidate B) and note which document IDs mention each one.\n\n## 2. Extract Discriminating Attributes\nFind at least one attribute from the question that **separates** the candidates:\n- Birth/death or founding/dissolution year\n- Nationality, birthplace, or headquarters location\n- Parent organization, alma mater, collaborator, or notable work\n- Specific role, award, or chronological order (e.g., father vs. son, original vs. remake)\n\n## 3. Run Targeted Narrowing Queries\n- Query `\"<candidate name>\" <discriminator>` using `search` (keep queries concise).\n- For long candidate biographies or articles already found, prefer `find_in_doc(doc_id, keyword)` to check the discriminating year, place, or affiliation before opening additional pages.\n\n## 4. Confirm the Exact Canonical Answer Form\nBefore emitting `final_answer`, verify the exact phrasing requested by the question:\n- If the question asks for a **full name**, check the lead paragraph of the verified document for middle names or official spelling.\n- If the question asks for an **organization, title, or place**, prefer the standard canonical name over informal abbreviations unless an abbreviation is explicitly requested.\n- Output ONLY the verified short answer (no parentheses, no trailing commentary).",
+        "error": false,
+        "deduplicated": false
+      },
+      {
+        "step": 2,
+        "type": "thought",
+        "content": "Need search. Query \"James Cameron Titanic film director\".",
+        "tokens": 2068,
+        "usage": {
+          "prompt_tokens": 2000,
+          "completion_tokens": 68,
+          "total_tokens": 2068
+        },
+        "ctx": {
+          "raw_chars": 4133,
+          "sent_chars": 5877,
+          "dropped_msgs": 0
+        }
+      },
+      {
+        "step": 2,
+        "type": "tool_call",
+        "tool": "search",
+        "args": {
+          "query": "James Cameron Titanic film director",
+          "k": 10
+        }
+      },
+      {
+        "step": 2,
+        "type": "observation",
+        "tool": "search",
+        "content": "[1] doc_id=5797 score=0.052 snippet='James Cameron - Wikipedia | ...birth_place: Kapuskasing, Ontario, Canada alma mater: Fullerton College occupation: Film director, producer, screenwriter, editor, philanthropist, sea explorer years_active: 1978–present works: Full list spouses: * * * * * children: 4 awards: Full list signature: James C...'\n[2] doc_id=11839 score=0.051 snippet='James Cameron | (1954-) Who Is James Cameron? James Cameron is a critically acclaimed film director known for some of the biggest box-office hits of all time. A science-fiction fan as a child, he went on to produce and direct films including The Terminator, Aliens and Avatar. He has received numerou...'\n[3] doc_id=9626 score=0.051 snippet='James Cameron | ...pecial-effects films, most notably Titanic (1997), for which he won an Academy Award for best director, and Avatar (2009). Early life and career Cameron studied art as a child; he later provided the drawings that figured prominently in Titanic. In 1971 his family moved to California....'\n[4] doc_id=54449 score=0.050 snippet=\"...Stanley Kubrick's 2001: A Space Odyssey was introduced to the eyes of the young James Cameron, the director, screenwriter and producer hasn't been able to keep his mind off of filmmaking. The Hollywood filmmaker has written, directed and produced many successful feature films, including Terminator,...\"\n[5] doc_id=20165 score=0.049 snippet='1997 Academy Awards® Winners and History | ..., 1990s, 2000s, 2010s, 2020s Academy Awards Summaries | \"Best Picture\" Oscar®, \"Best Director\" Oscar®, \"Best Actor\" Oscar®, \"Best Supporting Actor\" Oscar®, \"Best Actress\" Oscar®, \"Best Supporting Actress\" Oscar®, \"Best Screenplay/Writer\" Oscar® | 1997 Actor...'\n[6] doc_id=23963 score=0.046 snippet=\"Collider | ...about the production, from the visually dazzling VFX to the screenplay. Cameron isn't the only director who prefers to write his own scripts. Indeed, Hollywood is full of talented and creative minds who pull double duty as writers and directors of their projects. These figures take contr...\"\n[7] doc_id=75003 score=0.046 snippet='Avatar (2009 film) - Wikipedia | ...yes, with a giant planet and a moon in the background and the text at the top: \"From the director of Terminator 2 and Titanic\". Below is a dragon-like animal flying across a landscape with floating mountains at sunset, helicopter-like aircraft are seen in the distant...'\n[8] doc_id=28420 score=0.042 snippet='Twelve directors and the movies that made them | Twelve directors and the movies that made them - Share via Directorial acclaim never comes easy. When it hits, though, the results can be significant not only for the helmer but for cinema itself. We take a look back at the films that propelled some o...'\n[9] doc_id=2057 score=0.032 snippet='From Tim Burton\\'s \"Jurassic Park\" To Spielberg\\'s \"Harry Potter\": 11 Films That Almost Had Completely Different Directors | ...most never cast, stories that changed mid-shoot – and yes, directors who the studios switched during filming. It\\'s pretty wild to think about how different these movies could ha...'\n[10] doc_id=45299 score=0.031 snippet=\"The Official 2010 Oscar-Pool Cheat Sheet | ...l Lewis's book, the film was one of the year's top earners. District 9 South African director Neill Blomkamp's first feature, about the xenophobic hysteria over a ghettoized community of extraterrestrial refugees in Johannesburg, was made for an estimated 1...\"",
+        "error": false,
+        "deduplicated": false
+      },
+      {
+        "step": 3,
+        "type": "thought",
+        "content": "Need confirm full name. Likely James Francis Cameron. Need document collection evidence. Open doc 5797 likely Wikipedia lead with full name.",
+        "tokens": 3227,
+        "usage": {
+          "prompt_tokens": 3142,
+          "completion_tokens": 85,
+          "total_tokens": 3227
+        },
+        "ctx": {
+          "raw_chars": 7760,
+          "sent_chars": 10347,
+          "dropped_msgs": 0
+        }
+      },
+      {
+        "step": 3,
+        "type": "tool_call",
+        "tool": "open_doc",
+        "args": {
+          "doc_id": "5797",
+          "page": 0
+        }
+      },
+      {
+        "step": 3,
+        "type": "observation",
+        "tool": "open_doc",
+        "content": "doc_id=5797 url=https://en.wikipedia.org/wiki/James_Cameron page=1/17 (index=0, chars=0-2671/44348)\n---\ntitle: James Cameron - Wikipedia\nauthor: Authority control databases\ndate: 2001-07-25\n---\nname: James Cameron\nhonorific-suffix: CAN CC 100%\nbirth_name: James Francis Cameron\nbirth_date: 16 08 1954\nbirth_place: Kapuskasing, Ontario, Canada\nalma mater: Fullerton College\noccupation: Film director, producer, screenwriter, editor, philanthropist, sea explorer\nyears_active: 1978–present\nworks: Full list\nspouses: * * * * *\nchildren: 4\nawards: Full list\nsignature: James Cameron Signature.svg\n\nJames Francis Cameron (born August 16, 1954) is a Canadian filmmaker, who resides in New Zealand. He is a major figure in the post-New Hollywood era and often uses novel technologies with a classical filmmaking style. Cameron first gained recognition for writing and directing The Terminator (1984), and found further success with Aliens (1986), The Abyss (1989), Terminator 2: Judgment Day (1991), and True Lies (1994), as well as Avatar (2009) and its sequels. He directed, wrote, co-produced, and co-edited Titanic (1997), winning Academy Awards for Best Picture, Best Director, and Best Film Editing. He is a recipient of various other industry accolades, and three of his films have been selected for preservation in the National Film Registry by the Library of Congress.\n\nCameron co-founded the production companies Lightstorm Entertainment, Digital Domain, and Earthship Productions. In addition to filmmaking, he is a National Geographic explorer-in-residence and has produced many documentaries on deep-ocean exploration, including Ghosts of the Abyss (2003) and Aliens of the Deep (2005). Cameron has also contributed to underwater filming and remote vehicle technologies and helped create the digital 3D Fusion Camera System. In 2012, Cameron became the world's deepest man, i.e. the first person to complete a solo descent to the bottom of the Mariana Trench, the deepest part of the Earth's ocean, in the Deepsea Challenger submersible.\n\nCameron's films have grossed over $8 billion worldwide, making him the second-highest-grossing film director of all time. Three of Cameron's films are amongst the top four highest-grossing films of all time; Avatar (2009), Avatar: The Way of Water (2022) and Titanic (1997) are the highest, third-highest and fourth-highest-grossing films of all time, respectively. Cameron directed the first film to gross over $1 billion, the first two films to gross over $2 billion each, and is the only director to have had three films gross over $2 billion each. In 2010, Time named Cameron one of the 100 most influential people in the world. Cameron is also an environmentalist and runs several sustainability businesses.\n\nEarly life\n\n\n[Long document (17 pages): use find_in_doc(doc_id='5797', keyword=...) to jump directly to relevant pages.]",
+        "error": false,
+        "deduplicated": false
+      },
+      {
+        "step": 4,
+        "type": "thought",
+        "content": "We have answer full name James Francis Cameron. Need final only.",
+        "tokens": 2992,
+        "usage": {
+          "prompt_tokens": 2975,
+          "completion_tokens": 17,
+          "total_tokens": 2992
+        },
+        "ctx": {
+          "raw_chars": 10789,
+          "sent_chars": 9132,
+          "dropped_msgs": 0
+        }
+      },
+      {
+        "step": 4,
+        "type": "answer",
+        "content": "James Francis Cameron"
+      }
+    ],
+    "tool_calls": 3,
+    "total_tokens": 9603
+  }
+}

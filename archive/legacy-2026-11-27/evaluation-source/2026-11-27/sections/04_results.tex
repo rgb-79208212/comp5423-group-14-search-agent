@@ -1,0 +1,88 @@
+\section{Results and Analysis}
+
+\begin{table*}[t]
+\caption{Validation results over 100 questions per configuration.}
+\label{tab:results}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{EM (\%)} & \textbf{Total calls} & \textbf{Avg. calls} & \textbf{Total tokens} & \textbf{Avg. tokens} \\
+\midrule
+E1: BM25S & 55.0 & 1,190 & 11.90 & 5,009,199 & 50,092.0 \\
+E2: BGE-base & 46.0 & 1,292 & 12.92 & 6,198,887 & 61,988.9 \\
+E2b: Qwen3-Embedding & 54.0 & 1,177 & 11.77 & 5,360,046 & 53,600.5 \\
+E4: No context management & 57.0 & 1,264 & 12.64 & 9,974,975 & 99,749.8 \\
+E5: No skill & 53.0 & 1,057 & 10.57 & 4,977,508 & 49,775.1 \\
+E6: Forced skill & 51.0 & 1,361 & 13.61 & 7,430,739 & 74,307.4 \\
+E7: Complete configuration & 55.0 & 1,239 & 12.39 & 5,717,095 & 57,170.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Validation Performance}
+
+BM25 reached 55.0\% EM with 11.90 calls and 50,092.0 tokens per question. Qwen3-Embedding reached 54.0\% with 11.77 calls and 53,600.5 tokens. BGE reached 46.0\% and used the most calls and tokens among the single-retriever runs. The complete configuration also reached 55.0\% EM, using 12.39 calls and 57,170.9 tokens per question.
+
+The validation result does not establish an accuracy gain from retrieval fusion. BM25 matched the complete configuration and used fewer resources. Single-retriever runs also retain context management and automatic skill selection, so a matched fusion-only experiment remains necessary.
+
+\begin{figure*}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+      group style={group size=2 by 1, horizontal sep=2.2cm},
+      width=0.38\textwidth,
+      height=4.2cm,
+      ybar,
+      enlarge x limits=0.12,
+      tick label style={font=\scriptsize},
+      label style={font=\small},
+      title style={font=\small\bfseries},
+      ymajorgrids=true,
+      grid style={black!18},
+      axis line style={black},
+      tick style={black}
+    ]
+      \nextgroupplot[
+        title={Exact match},
+        ylabel={EM (\%)},
+        ymin=0,
+        ymax=65,
+        symbolic x coords={E1,E2,E2b,E4,E5,E6,E7},
+        xtick=data,
+        nodes near coords,
+        nodes near coords style={font=\scriptsize}
+      ]
+      \addplot[fill=black!72, draw=black, bar width=8pt] coordinates {
+        (E1,55.0) (E2,46.0) (E2b,54.0) (E4,57.0) (E5,53.0) (E6,51.0) (E7,55.0)
+      };
+
+      \nextgroupplot[
+        title={Average tokens},
+        ylabel={Thousands},
+        ymin=0,
+        ymax=110,
+        symbolic x coords={E1,E2,E2b,E4,E5,E6,E7},
+        xtick=data,
+        nodes near coords,
+        nodes near coords style={font=\scriptsize}
+      ]
+      \addplot[fill=black!38, draw=black, bar width=8pt] coordinates {
+        (E1,50.092) (E2,61.989) (E2b,53.601) (E4,99.750) (E5,49.775) (E6,74.307) (E7,57.171)
+      };
+    \end{groupplot}
+  \end{tikzpicture}
+  \Description{Two monochrome bar charts showing exact match and average token use for configurations E1 through E7.}
+  \caption{Exact match and average token use across configurations. E1 = BM25S; E2 = BGE-base; E2b = Qwen3-Embedding; E4 = no context management; E5 = no skills; E6 = forced multi-clue skill; E7 = complete configuration.}
+  \label{fig:results}
+\end{figure*}
+
+\subsection{Component Comparisons}
+
+Compared with E4, E7 reduced total validation token use by 42.69\% but exact match fell by 2.0 percentage points. At the final context-building step, E7 received 3,720,099 raw characters and sent 1,122,149 characters, a 69.84\% reduction. Question 140 illustrates the intended behaviour: raw history grew to 113.0 thousand characters while sent context remained near the 12,000-character budget after pruning began.
+
+E7 reached 55.0\% EM versus 53.0\% for E5, a gain of 2.0 percentage points, but used 182 more calls and 739,587 more tokens. Forced loading in E6 reached 51.0\%, so automatic selection was 4.0 percentage points higher and used 122 fewer calls. These are descriptive comparisons on one validation split, not causal estimates of skill value.
+
+\subsection{Formal Test Record}
+
+The formal prediction file contained 100 unique records, 1,163 tool calls, and 5,217,820 tokens. Average use was 11.63 calls and 52,178.2 tokens per question. Tool use consisted of 782 \texttt{search} calls, 188 \texttt{open\_doc} calls, 140 \texttt{find\_in\_doc} calls, and 53 \texttt{load\_skill} calls. Forty-eight records used no skill, while 52 loaded at least one. One record used both multi-clue and recovery skills, producing 53 skill-loading calls in total. Nine answers were empty strings, which remain an unresolved risk for normalized exact match.
