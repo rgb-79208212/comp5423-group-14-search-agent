@@ -47,7 +47,12 @@ code/
     └── app.py                 # Terminal CLI
 ```
 
-## 2. Environment Setup
+## 2. Report and Submission Artifacts
+- `report/` contains the final PDF, Overleaf packages and source, report build files, and visual QA assets.
+- `artifacts/test_prediction.jsonl` contains the generated submission output for reproducibility.
+- Large retrieval indexes, datasets, virtual environments, and credentials are intentionally excluded.
+
+## 3. Environment Setup
 - Python 3.12+ (tested on Python 3.12.7 with CUDA 12.8 on NVIDIA RTX 3070).
 - Create an isolated virtual environment and install dependencies:
   ```powershell
@@ -63,7 +68,7 @@ code/
   ```
   (Alternatively, download pre-built `index_files/` from our public read-only cloud link: `<ADD_PUBLIC_READONLY_CLOUD_LINK>`.)
 
-## 3. Supplying the LLM API Key
+## 4. Supplying the LLM API Key
 Never commit or submit credentials. Provide your API key via environment variables (or copy `.env.example` to `../.env` locally):
 
 **PowerShell (Windows):**
@@ -80,7 +85,7 @@ export LLM_BASE_URL="https://api.deepseek.com"
 export LLM_MODEL="deepseek-v4-flash"
 ```
 
-## 4. Reproducing `test_prediction.jsonl`
+## 5. Reproducing `test_prediction.jsonl`
 ```powershell
 python run_predict.py `
   --input data_files/test.jsonl `
@@ -95,7 +100,7 @@ python validate_submission.py `
   --expected 100
 ```
 
-## 5. Validation & Ablation Experiments
+## 6. Validation & Ablation Experiments
 ```powershell
 # Sparse BM25S only
 python eval/run.py --input data_files/validation.jsonl --retriever bm25 --tag E1_bm25 --workers 4 --resume
@@ -113,7 +118,7 @@ python eval/run.py --input data_files/validation.jsonl --retriever fusion --forc
 python eval/run.py --input data_files/validation.jsonl --retriever fusion --tag E7_full --workers 4 --resume
 ```
 
-## 6. Interactive UI, Skill Validation & Unit Tests
+## 7. Interactive UI, Skill Validation & Unit Tests
 ```powershell
 # Launch Streamlit Web UI
 streamlit run ui/web_app.py

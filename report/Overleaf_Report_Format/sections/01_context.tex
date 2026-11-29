@@ -1,0 +1,33 @@
+\section{Project Context}
+
+BrowseComp-Plus evaluates deep search over a fixed collection of 100,195 web documents \cite{browsecompplus2026}. Live web access is unavailable, so an answer depends on locating evidence in the supplied corpus and connecting it across multiple steps. Questions can contain indirect clues, ambiguous entities, or wording that differs from the source documents. These conditions motivate an agent that searches repeatedly, inspects documents, reformulates queries, and verifies evidence before answering.
+
+The project implementation combines sparse retrieval, encoder-based dense retrieval, and instruction-aware dense retrieval behind one search tool. Retrieved lists are merged with weighted reciprocal rank fusion. Document opening and in-document search support evidence inspection, while runtime skill loading supplies reusable search procedures. DeepSeek-V4-Flash selects actions in a function-calling loop, and structured state controls evidence, recent turns, and prompt size. Three skills address multi-clue decomposition, entity disambiguation, and search recovery.
+
+Table~\ref{tab:context} provides the context needed to read the evaluation. Implementation-oriented sections can be expanded from the project source and team handover materials without changing the experimental results reported here.
+
+\begin{table}[t]
+\caption{Brief system context.}
+\label{tab:context}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Role in this evaluation} \\
+\midrule
+Retrieval & BM25S, BGE, and Qwen3-Embedding rankings are exposed through one \texttt{search} tool. \\
+Tools & \texttt{open\_doc}, \texttt{find\_in\_doc}, and \texttt{load\_skill} support inspection and procedure loading. \\
+Agent & DeepSeek-V4-Flash chooses actions based on prior tool observations. \\
+State & Structured state records evidence, visited documents, sub-queries, candidate answers, and context statistics. \\
+Skills & Multi-clue decomposition, entity disambiguation, and search recovery are loaded at runtime. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/system-flowchart.pdf}
+  \Description{Flowchart from question input through the language model, evidence check, tool layer, structured context manager, and turn-atomic pruning back to the next model turn.}
+  \caption{Labelled workflow from question input to final answer. Internal retrieval fusion remains behind the single search action visible to the agent.}
+  \label{fig:workflow}
+\end{figure*}
